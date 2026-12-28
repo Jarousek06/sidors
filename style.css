@@ -39,6 +39,8 @@ h2 em{font-weight:400;color:inherit}
 .signature-stage{position:relative;width:100%;max-width:min(1130px,calc((100svh - var(--header) - 142px)*2.22));transform:translate3d(0,calc(var(--hero-progress)*-14px),0)}
 #signature{width:100%;height:auto;overflow:visible}
 #signature .guide,#signature .ink{fill:none;stroke-linecap:round;stroke-linejoin:round}#signature .guide{stroke:#d9c7ae;opacity:.34}#signature .ink{stroke:url(#ink-tone)}#machine{pointer-events:none}
+.machine-flat{display:none}.pen-fallback .machine-flat{display:inline}
+#pen3d{position:absolute;left:0;top:0;display:block;max-width:none;pointer-events:none;visibility:hidden}
 .hero-bottom{position:absolute;bottom:clamp(23px,5vh,50px);left:var(--pad);right:var(--pad);display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:22px}
 .hero-label{color:#e1d5c6;display:block;font-size:.81rem;line-height:1.45;letter-spacing:.11em;text-transform:uppercase}
 .hero-meta-start{justify-self:start}.hero-location{justify-self:end;text-align:right;padding-bottom:8px;transition:color .25s}.hero-location:hover{color:#fff3dc}

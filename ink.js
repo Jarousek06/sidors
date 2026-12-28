@@ -12,6 +12,9 @@
   // Length sampling happens only on setup. Path length is independent of the SVG's display size.
   const strokes = paths.map(p => ({ path:p, len:p.getTotalLength(), wordTwo:p.closest('#word-two') !== null, last:-1 }));
   const clamp = v => Math.min(1, Math.max(0,v));
+  // The 3D pen (assets/pen3d.min.js) loads later; keep the latest state for it.
+  const pen = window.SidorPen = window.SidorPen || {};
+  function sendPen(state) { pen.state=state; if(pen.update)pen.update(state); }
   function layout() {
     mobile = narrow.matches;
     svg.setAttribute('viewBox', mobile ? '0 -28 530 588' : '0 0 980 420');
@@ -62,6 +65,7 @@
     machine.style.opacity=String(1-clamp((progress-.93)/.07));
     machine.setAttribute('visibility',progress>=.999?'hidden':'visible');
     contact.style.opacity=lift>1?'0':'1';
+    sendPen({x:point.x,y:point.y-lift,lift,progress,distance,scale:mobile?1.12:1,opacity:1-clamp((progress-.93)/.07),visible:progress<.999});
     bar.style.transform='scaleX('+progress+')';
     // No layout reads, network calls or per-frame animation outside this single scroll trigger.
   }
@@ -72,6 +76,7 @@
     paths.forEach(p=>{p.style.strokeDasharray='none';p.style.strokeDashoffset='0'});
     machine.setAttribute('visibility','hidden');
     machine.style.opacity='0';
+    sendPen({visible:false});
     bar.style.transform='scaleX(1)';
     hint.textContent='Portfolio';
     hero.style.setProperty('--hero-progress','0');

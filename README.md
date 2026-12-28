@@ -16,8 +16,20 @@ Otevři http://localhost:8000. Není potřeba instalovat npm balíčky ani sesta
 
 - `index.html` — hlavní stránka
 - `style.css`, `app.js`, `ink.js`, `studio-hours.js` — styly a interakce
+- `src/pen3d.js` — zdroj 3D tetovacího pera v úvodu (Three.js); web načítá sestavený `assets/pen3d.min.js`
 - `pravni.html` — návrh právních informací k doplnění
 - `assets/` — fotografie, fonty a animační knihovny
+
+## Úprava 3D pera
+
+Po změně `src/pen3d.js` sestav soubor znovu (balíčky instaluj mimo repozitář nebo je necommituj):
+
+```bash
+npm install --no-save three@0.188.0 esbuild
+npx esbuild src/pen3d.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=assets/pen3d.min.js
+```
+
+Bez WebGL se místo 3D pera ukáže původní kreslený strojek. Three.js je pod licencí MIT.
 
 ## Před zveřejněním
 
