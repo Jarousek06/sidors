@@ -357,7 +357,7 @@ footer{padding:32px 0;background:#100f0e;border-top:1px solid var(--rule)}.foote
 .scenes [data-scene=duo-a]{grid-column:1/8;grid-row:2}.scenes [data-scene=duo-b]{grid-column:9/-1;grid-row:2;margin-top:clamp(70px,14vw,230px)}
 .scenes [data-scene=duo-a] .work-photo{aspect-ratio:.82}.scenes [data-scene=duo-b] .work-photo{aspect-ratio:.68}
 .scenes [data-scene=detail]{grid-column:1/7;grid-row:3}.scenes [data-scene=detail] .work-photo{aspect-ratio:1}
-.scenes [data-index="8"] img{object-position:50% 0}.scenes [data-index="14"] img{object-position:50% 78%}
+.scenes [data-index="17"] img{object-position:50% 22%}.scenes [data-index="14"] img{object-position:50% 78%}
 #exhibit-last{margin-top:0}.film-stage+#exhibit-last{margin-top:calc(-1*clamp(35px,5.5vw,82px))}
 #exhibit-rest{margin-top:clamp(56px,8vw,130px)}
 .portfolio-title em{font-style:italic;color:#d6bd9f}
