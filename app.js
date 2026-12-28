@@ -336,7 +336,8 @@
   }
   d.querySelector('[data-voucher]').addEventListener('click',()=>{
     style.value='Dárkový poukaz';
-    if(!idea.value.trim()||idea.value===genericIdea)idea.value=voucherIdea;
+    const amount=d.querySelector('#voucher-amount').value.replace(/\D/g,'').replace(/^0+/,'').replace(/\B(?=(\d{3})+$)/g,'\u00a0');
+    if(!idea.value.trim()||idea.value===genericIdea||idea.value.startsWith(voucherIdea))idea.value=voucherIdea+(amount?amount+'\u00a0Kč.':'');
     result.hidden=true;
   });
   d.querySelector('#load-map').addEventListener('click',()=>{
