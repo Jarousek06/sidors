@@ -392,7 +392,7 @@ footer{padding:32px 0;background:#100f0e;border-top:1px solid var(--rule)}.foote
 .body-part:hover{fill:#c8a47b55}.body-part.on{fill:#d3b797}
 .size-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.size-head output{color:#eed3ab;font-weight:700}
 .size-stage{display:block;width:100%;border:1px solid #64574b;background:#1a1713;color:#efe0cc}
-.size-hand path{fill:#2d2620;stroke:#9c8265;stroke-width:2}
+.hand-fill{fill:#c8a47b}.hand-cut{fill:none;stroke:#1a1713;stroke-linecap:round}
 .booking-form input[type=range]{padding:0;border:0;background:transparent;min-height:44px;accent-color:#d3b797;cursor:pointer}
 .size-help{font-size:.875rem;color:#c3b7a7}
 @media(min-width:811px){.booking-copy{position:sticky;top:calc(var(--header) + 40px)}}

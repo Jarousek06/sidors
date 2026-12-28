@@ -165,9 +165,17 @@ def view(back):
     return out
 
 # ---------- ruka 18 cm (jednotka = 1 mm) ----------
-H = [cap((25, 160), 20, (25, 200), 18), Polygon([(-1, 92), (50, 88), (52, 125), (44, 160), (8, 160), (-3, 125)]).buffer(5)]
-for x0, y0, x1, y1, r in [(4, 98, -8, 52, 6.5), (17, 90, 13, 24, 7), (32, 88, 33, 8, 7.3), (47, 92, 54, 24, 7)]: H.append(cap((x0, y0), r + 1, (x1, y1), r))
-H.append(chain((40, 145, 13), (66, 112, 8.6), (79, 90, 6.8)))
-g = unary_union(H).buffer(3).buffer(-6).buffer(3).intersection(box(-40, 0, 120, 185)).simplify(.25)
-hnd = f'<path d="{d(max(polys(g), key=lambda p: p.area).exterior.coords, True)}"/>'
+H = [Polygon([(16, 108), (34, 96), (58, 95), (78, 104), (86, 120), (80, 150), (70, 170), (34, 170), (22, 152), (15, 130)]).buffer(3),
+     chain((52, 166, 20), (52, 200, 18.5)),
+     chain((30, 148, 15), (4, 122, 11.4), (-14, 98, 9.8), (-25, 78, 8.2)), chain((26, 104, 11), (18, 58, 9.6), (15, 20, 8.2)),
+     chain((48, 100, 11), (50, 48, 9.8), (53, 8.4, 8.4)), chain((68, 106, 10.6), (80, 58, 9.4), (89, 22, 8)), chain((80, 122, 10), (101, 82, 8.4), (114, 56, 7))]
+g = unary_union(H).buffer(3.2, 24).buffer(-3.2, 24).buffer(-2.5, 24).buffer(2.5, 24).intersection(box(-60, -10, 150, 189)).simplify(.08)
+hp = max(polys(g), key=lambda p: p.area)
+# tahy jehly: náhodné rovné škrábance oříznuté obrysem
+hr = random.Random(11); inner = hp.buffer(.6); scr = {.45: [], .8: [], 1.3: []}
+for i in range(330):
+    x, y, a = hr.uniform(-30, 118), hr.uniform(0, 189), hr.choice([hr.gauss(0, .22), hr.gauss(1.57, .2), hr.uniform(0, 3.14)])
+    L = hr.uniform(18, 95); w = .45 if i < 210 else .8 if i < 295 else 1.3
+    scr[w] += lines(LineString([(x - math.cos(a) * L, y - math.sin(a) * L), (x + math.cos(a) * L, y + math.sin(a) * L)]).intersection(inner))
+hnd = f'<path class="hand-fill" d="{d(hp.exterior.coords, True)}"/>' + ''.join(f'<path class="hand-cut" stroke-width="{w}" d="{"".join(d(l) for l in ls)}"/>' for w, ls in scr.items())
 print(json.dumps(dict(rose=rose, front=view(False), back=view(True), hand=hnd), ensure_ascii=True))
