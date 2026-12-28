@@ -23,3 +23,16 @@
   document.querySelectorAll('[data-voucher],#similar').forEach(el => el.addEventListener('click', () => setTimeout(voucher)));
   resize(); mark(); voucher();
 })();
+// Mobilní lišta s kontaktem: schová se v úvodu, ve studiu a u formuláře, kde už kontakt je, i při otevřeném menu.
+(() => {
+  const bar = document.querySelector('#contact-bar'), menu = document.querySelector('.menu-toggle');
+  if (!bar || !('IntersectionObserver' in window)) return;
+  const visible = new Set();
+  const update = () => bar.classList.toggle('show', !visible.size && menu.getAttribute('aria-expanded') !== 'true');
+  const watch = new IntersectionObserver(entries => {
+    entries.forEach(e => e.isIntersecting ? visible.add(e.target) : visible.delete(e.target));
+    update();
+  });
+  document.querySelectorAll('#uvod,#kontakt,#konzultace,footer').forEach(el => watch.observe(el));
+  new MutationObserver(update).observe(menu, { attributes: true, attributeFilter: ['aria-expanded'] });
+})();
