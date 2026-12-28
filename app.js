@@ -17,7 +17,10 @@
   let decorReady=false, decorRefreshFrame=0;
   let selectedWork=null;
   const inspiration=d.querySelector('#selected-inspiration'),inspirationImage=d.querySelector('#inspiration-image'),inspirationTitle=d.querySelector('#inspiration-title');
-  const genericIdea='Rád/a bych probral/a vlastní variantu.';
+  const genericIdea='Chci probrat vlastní variantu tohohle motivu.';
+  const voucherIdea='Mám zájem o dárkový poukaz v hodnotě ';
+  const showAll=d.querySelector('#show-all');
+  let expanded=false;
   function scheduleDecorRefresh(){
     if(!decorReady||decorRefreshFrame)return;
     decorRefreshFrame=requestAnimationFrame(()=>{decorRefreshFrame=0;window.ScrollTrigger?.refresh()});
@@ -170,8 +173,9 @@
   }
   function renderGallery(animate=false){
     const previous=animate?measurePrevious():new Map();
-    activeWorks=works.filter(w=>activeFilter==='all'||w.dataset.category===activeFilter);
     const all=activeFilter==='all';
+    activeWorks=works.filter(w=>all?(expanded||w.dataset.extra===undefined):w.dataset.category===activeFilter);
+    showAll.hidden=!all||expanded;
     works.forEach(w=>{
       resetWork(w);w.hidden=!activeWorks.includes(w);
       const parent=all?initialGroup(w):firstGrid;
@@ -183,10 +187,15 @@
     if(all)track.scrollLeft=0;
     gallery.dataset.filter=activeFilter;
     filters.forEach(button=>{const selected=button.dataset.filter===activeFilter;button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected))});
-    count.textContent=activeWorks.length+(activeWorks.length===1?' fotografie':activeWorks.length<5?' fotografie':' fotografií');
+    const amount=all?works.length:activeWorks.length;
+    count.textContent=amount+(amount===1?' práce':amount<5?' práce':' prací');
     layoutGallery(animate,previous);
   }
   filters.forEach(button=>button.addEventListener('click',()=>{if(activeFilter===button.dataset.filter)return;activeFilter=button.dataset.filter;renderGallery(true)}));
+  showAll.addEventListener('click',()=>{
+    expanded=true;renderGallery(true);
+    works.find(w=>w.dataset.extra!==undefined)?.focus({preventScroll:true});
+  });
   function railStep(direction){
     const x=track.scrollLeft,max=Math.max(0,track.scrollWidth-track.clientWidth);
     const offsets=[...track.querySelectorAll('.work:not([hidden])')].map(w=>Math.min(max,w.offsetLeft));
@@ -269,7 +278,7 @@
     }
   },{passive:true});
   d.querySelector('#similar').addEventListener('click',()=>{
-    const w=activeWorks[current], map={realism:'Realistika / Black & Grey',lettering:'Lettering',japanese:'Japonský styl',other:'Jiný motiv'};
+    const w=activeWorks[current], map={realism:'Realistika',lettering:'Nápis',flora:'Květiny a příroda',japanese:'Japonský styl'};
     selectedWork=w;
     inspirationImage.src=w.querySelector('img').getAttribute('src');
     inspirationTitle.textContent=w.dataset.title;
@@ -302,12 +311,42 @@
       return;
     }
     const placement=d.querySelector('#placement').value.trim(), size=d.querySelector('#size').value.trim();
-    message.value=['Ahoj Sidor, rád/a bych se domluvil/a na konzultaci k tetování.','','Styl: '+style.value,selectedWork?'Inspirace z portfolia: '+selectedWork.dataset.title:'',placement?'Umístění: '+placement:'',size?'Přibližná velikost: '+size:'','Můj nápad: '+idea.value.trim(),'','Díky!'].filter((v,i,a)=>v!==''||i===1||i===a.length-2).join('\n');
-    copyStatus.textContent='';
+    const voucher=style.value==='Dárkový poukaz';
+    message.value=[
+      voucher?'Ahoj Sidore, chci si objednat dárkový poukaz na tetování.':'Ahoj Sidore, chci si domluvit konzultaci k tetování.','',
+      voucher?'':'Styl: '+style.value,
+      selectedWork?'Inspirace z portfolia: '+selectedWork.dataset.title:'',
+      placement?'Umístění: '+placement:'',size?'Přibližná velikost: '+size:'',
+      (voucher?'':'Můj nápad: ')+idea.value.trim(),'','Díky!'
+    ].filter((v,i,a)=>v!==''||i===1||i===a.length-2).join('\n');
+    sms.href='sms:+420735858636?&body='+encodeURIComponent(message.value);
     result.hidden=false;
+    // Kopie i otevření chatu musí proběhnout přímo v kliknutí, jinak je prohlížeč zablokuje.
+    const copied=copyNow();
+    window.open(chatUrl,'_blank','noopener,noreferrer');
+    copyStatus.textContent=copied?'Zpráva je zkopírovaná. V chatu ji stačí vložit a odeslat.':'Zprávu se nepodařilo zkopírovat. Označ ji níže a zkopíruj ručně.';
     scheduleProgress();scheduleDecorRefresh();
-    message.focus({preventScroll:true});
-    result.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'nearest'});
+    result.scrollIntoView({behavior:'auto',block:'center'});
+  });
+  const chatUrl='https://ig.me/m/sidor_tattoo_art_', sms=d.querySelector('#sms-message');
+  function copyNow(){
+    message.focus({preventScroll:true});message.select();
+    let success=false;
+    try{success=d.execCommand('copy')}catch{}
+    message.blur();
+    if(!success)navigator.clipboard?.writeText(message.value).then(()=>{copyStatus.textContent='Zpráva je zkopírovaná. V chatu ji stačí vložit.'}).catch(()=>{});
+    return success;
+  }
+  d.querySelector('[data-voucher]').addEventListener('click',()=>{
+    style.value='Dárkový poukaz';
+    if(!idea.value.trim()||idea.value===genericIdea)idea.value=voucherIdea;
+    result.hidden=true;
+  });
+  d.querySelector('#load-map').addEventListener('click',()=>{
+    const frame=d.createElement('iframe');
+    frame.src='https://www.google.com/maps?q=Pod%C4%9Bbradova%20314%2C%20413%2001%20Roudnice%20nad%20Labem&output=embed';
+    frame.title='Mapa: Poděbradova 314, Roudnice nad Labem';frame.loading='lazy';frame.referrerPolicy='no-referrer';
+    d.querySelector('#studio-map').replaceChildren(frame);
   });
   form.querySelector('.form-submit').disabled=false;
   idea.addEventListener('input',()=>idea.setCustomValidity(''));
@@ -320,12 +359,12 @@
     try {
       if(!navigator.clipboard) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(message.value);
-      copyStatus.textContent='Zpráva zkopírována. Vlož ji do Instagram DM.';
+      copyStatus.textContent='Zpráva je zkopírovaná. V chatu ji stačí vložit.';
     } catch {
       message.focus();message.select();
       let success=false;
       try{success=d.execCommand('copy')}catch{}
-      copyStatus.textContent=success?'Zpráva zkopírována. Vlož ji do Instagram DM.':'Zpráva je označena. Zkopíruj ji ručně.';
+      copyStatus.textContent=success?'Zpráva je zkopírovaná. V chatu ji stačí vložit.':'Zpráva je označena. Zkopíruj ji ručně.';
     }
   });
   renderGallery();

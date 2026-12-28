@@ -316,7 +316,14 @@ function start() {
   stage.append(canvas);
   width = svg.clientWidth || stage.clientWidth;
   new ResizeObserver(() => { width = stage.clientWidth; if (state) update(state); }).observe(stage);
+  // Statický snímek pera pro kroky „Jak to probíhá“ (bez druhého WebGL kontextu).
+  renderer.setPixelRatio(2); renderer.setSize(300, 300);
+  pose.rotation.set(.12, .3, -.5); shadow.rotation.z = -.55;
+  renderer.render(scene, camera);
+  const sprite = canvas.toDataURL('image/png');
   const api = window.SidorPen = window.SidorPen || {};
+  api.sprite = { src: sprite, fx: FX, fy: FY };
+  dispatchEvent(new Event('sidorpen'));
   api.update = update;
   root.classList.add('pen-3d');
   if (api.state) update(api.state);

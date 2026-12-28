@@ -16,6 +16,7 @@ Otevři http://localhost:8000. Není potřeba instalovat npm balíčky ani sesta
 
 - `index.html` — hlavní stránka
 - `style.css`, `app.js`, `ink.js`, `studio-hours.js` — styly a interakce
+- `steps.js` — kroky „Jak to probíhá“ kreslené perem podle scrollu
 - `src/pen3d.js` — zdroj 3D tetovacího pera v úvodu (Three.js); web načítá sestavený `assets/pen3d.min.js`
 - `pravni.html` — návrh právních informací k doplnění
 - `assets/` — fotografie, fonty a animační knihovny
