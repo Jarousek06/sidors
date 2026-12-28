@@ -99,15 +99,16 @@
   const updateMotion = () => root.classList.toggle('reduce-motion', reduce.matches);
   reduce.addEventListener('change',()=>{updateMotion();resetReveals()});
   updateMotion();
-  // One portfolio: two exhibition groups surrounding a native, manually controlled filmstrip.
-  // The ten original buttons are moved (never cloned) when styles are filtered.
-  const firstGrid=d.querySelector('#exhibit-first'), lastGrid=d.querySelector('#exhibit-last');
+  // „Vše“ má pevné scény (celá šířka, dvojice, detail) kolem filmového pásu; filtry skládají mřížku.
+  // Tlačítka se jen přesouvají, nikdy neklonují.
+  const firstGrid=d.querySelector('#exhibit-first'), lastGrid=d.querySelector('#exhibit-last'), restGrid=d.querySelector('#exhibit-rest');
   const film=d.querySelector('.film-stage'), track=d.querySelector('#film-track');
   const railControls=d.querySelector('.rail-controls'), railPrev=d.querySelector('#rail-prev'),railNext=d.querySelector('#rail-next');
   let measuredWidth=0, railFrame=0;
   const animations=new Map();
   const place=(x,y)=>'translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0)';
-  const initialGroup=w=>Number(w.dataset.index)<3?firstGrid:Number(w.dataset.index)<7?track:lastGrid;
+  const groups={first:firstGrid,film:track,last:lastGrid,rest:restGrid};
+  const initialGroup=w=>groups[w.dataset.slot];
   function stopAnimation(w){const animation=animations.get(w);if(animation){animation.cancel();animations.delete(w)}}
   function measurePrevious(){
     const out=new Map();
@@ -135,22 +136,16 @@
     const gap=parseFloat(getComputedStyle(grid).getPropertyValue('--masonry-gap'))||16;
     const maxCols=width>=860?3:2;
     const columns=Math.max(1,Math.min(maxCols,items.length));
-    const editorial=columns===3&&activeFilter==='all';
-    const mobileFeature=maxCols===2&&items.length===3&&activeFilter==='all';
-    const available=width-gap*(columns-1);
-    const widths=editorial?[available*.42,available*.31,available*.27]:
-      Array.from({length:columns},()=>columns===1?Math.min(width,540):(width-gap*(maxCols-1))/maxCols);
+        const widths=Array.from({length:columns},()=>columns===1?Math.min(width,540):(width-gap*(maxCols-1))/maxCols);
     const occupied=widths.reduce((sum,w)=>sum+w,0)+gap*(columns-1);
     const offsets=widths.map((w,i)=>(width-occupied)/2+widths.slice(0,i).reduce((sum,v)=>sum+v+gap,0));
-    const bottoms=Array.from({length:columns},(_,i)=>editorial?(i===1?Math.min(94,width*.065):i===2?Math.min(38,width*.026):0):0);
+    const bottoms=Array.from({length:columns},()=>0);
     grid.classList.add('masonry-ready');
     items.forEach((w,i)=>{
-      const featured=mobileFeature&&i===0;
-      const col=mobileFeature?Math.max(0,i-1):i<columns?i:bottoms.indexOf(Math.min(...bottoms));
-      const itemWidth=featured?Math.min(width,550):widths[col];
-      const x=featured?(width-itemWidth)/2:offsets[col], y=featured?0:bottoms[col];
+      const col=i<columns?i:bottoms.indexOf(Math.min(...bottoms));
+      const itemWidth=widths[col], x=offsets[col], y=bottoms[col];
       const ratio=Number(w.dataset.ratio)||.75;
-      const photoHeight=itemWidth/((editorial&&i===0)||featured?Math.max(.81,ratio):ratio);
+      const photoHeight=itemWidth/ratio;
       stopAnimation(w);w.style.width=itemWidth+'px';w.style.height='auto';
       const captionHeight=Math.max(66,w.querySelector('.work-meta').getBoundingClientRect().height);
       const h=photoHeight+captionHeight;
@@ -161,20 +156,21 @@
         const animation=w.animate(frames,{duration:same?520:430,delay:same?0:Math.min(i*45,150),easing:'cubic-bezier(.19,1,.22,1)',fill:'backwards'});
         animations.set(w,animation);animation.onfinish=()=>{if(animations.get(w)===animation)animations.delete(w)};
       }
-      if(featured)bottoms.fill(y+h+gap);else bottoms[col]=y+h+gap;
+      bottoms[col]=y+h+gap;
     });
     grid.style.height=Math.max(0,Math.max(...bottoms)-gap)+'px';
   }
   function layoutGallery(animate=false,previous=new Map()){
     if(!gallery.clientWidth)return;measuredWidth=gallery.clientWidth;
-    layoutMasonry(firstGrid,activeWorks.filter(w=>w.parentElement===firstGrid),animate,previous);
-    layoutMasonry(lastGrid,activeWorks.filter(w=>w.parentElement===lastGrid),animate,previous);
+    if(activeFilter==='all'){firstGrid.style.removeProperty('height');firstGrid.classList.remove('masonry-ready')}
+    else layoutMasonry(firstGrid,activeWorks,animate,previous);
+    layoutMasonry(restGrid,activeWorks.filter(w=>w.parentElement===restGrid),animate,previous);
     scheduleRail();scheduleProgress();scheduleDecorRefresh();
   }
   function renderGallery(animate=false){
     const previous=animate?measurePrevious():new Map();
     const all=activeFilter==='all';
-    activeWorks=works.filter(w=>all?(expanded||w.dataset.extra===undefined):w.dataset.category===activeFilter);
+    activeWorks=works.filter(w=>all?(expanded||w.dataset.slot!=='rest'):w.dataset.category===activeFilter);
     showAll.hidden=!all||expanded;
     works.forEach(w=>{
       resetWork(w);w.hidden=!activeWorks.includes(w);
@@ -182,7 +178,8 @@
       // Append in source order only when the group's contents need rebuilding.
       if(animate||w.parentElement!==parent)parent.append(w);
     });
-    film.hidden=!all;lastGrid.hidden=!all;
+    film.hidden=!all;lastGrid.hidden=!all;restGrid.hidden=!all||!expanded;
+    firstGrid.classList.toggle('scenes',all);
     railControls.hidden=!all;
     if(all)track.scrollLeft=0;
     gallery.dataset.filter=activeFilter;
@@ -194,7 +191,7 @@
   filters.forEach(button=>button.addEventListener('click',()=>{if(activeFilter===button.dataset.filter)return;activeFilter=button.dataset.filter;renderGallery(true)}));
   showAll.addEventListener('click',()=>{
     expanded=true;renderGallery(true);
-    works.find(w=>w.dataset.extra!==undefined)?.focus({preventScroll:true});
+    works.find(w=>w.dataset.slot==='rest')?.focus({preventScroll:true});
   });
   function railStep(direction){
     const x=track.scrollLeft,max=Math.max(0,track.scrollWidth-track.clientWidth);
@@ -310,13 +307,13 @@
       idea.reportValidity();
       return;
     }
-    const placement=d.querySelector('#placement').value.trim(), size=d.querySelector('#size').value.trim();
+    const placement=d.querySelector('#placement').value.trim(), sizeInput=d.querySelector('#size'), size=sizeInput.dataset.touched?'asi '+sizeInput.value+' cm':'';
     const voucher=style.value==='Dárkový poukaz';
     message.value=[
       voucher?'Ahoj Sidore, chci si objednat dárkový poukaz na tetování.':'Ahoj Sidore, chci si domluvit konzultaci k tetování.','',
       voucher?'':'Styl: '+style.value,
       selectedWork?'Inspirace z portfolia: '+selectedWork.dataset.title:'',
-      placement?'Umístění: '+placement:'',size?'Přibližná velikost: '+size:'',
+      placement&&!voucher?'Umístění: '+placement:'',size&&!voucher?'Přibližná velikost: '+size:'',
       (voucher?'':'Můj nápad: ')+idea.value.trim(),'','Díky!'
     ].filter((v,i,a)=>v!==''||i===1||i===a.length-2).join('\n');
     sms.href='sms:+420735858636?&body='+encodeURIComponent(message.value);
@@ -401,7 +398,7 @@
     });
     mm.add('(min-width:811px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)',()=>{
       root.classList.add('parallax-ready');
-      const elements=[...d.querySelectorAll('.work[data-index="0"] .work-photo,.work[data-index="8"] .work-photo')];
+      const elements=[...d.querySelectorAll('.work[data-scene="full"] .work-photo')];
       const triggers=elements.map(el=>{
         let limit=0;
         const img=el.querySelector('img'), work=el.closest('.work');

@@ -16,7 +16,9 @@ Otevři http://localhost:8000. Není potřeba instalovat npm balíčky ani sesta
 
 - `index.html` — hlavní stránka
 - `style.css`, `app.js`, `ink.js`, `studio-hours.js` — styly a interakce
-- `steps.js` — kroky „Jak to probíhá“ kreslené perem podle scrollu
+- `steps.js` — růže v části „Jak to probíhá“ kreslená perem podle scrollu
+- `picker.js` — postava a posuvník velikosti ve formuláři
+- `src/kresby.py` — generátor SVG kreseb (růže, postava, ruka) vložených v `index.html`; potřebuje Python se shapely a numpy
 - `src/pen3d.js` — zdroj 3D tetovacího pera v úvodu (Three.js); web načítá sestavený `assets/pen3d.min.js`
 - `pravni.html` — návrh právních informací k doplnění
 - `assets/` — fotografie, fonty a animační knihovny
