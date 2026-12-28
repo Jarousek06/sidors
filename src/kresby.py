@@ -165,17 +165,15 @@ def view(back):
     return out
 
 # ---------- ruka 18 cm (jednotka = 1 mm) ----------
-H = [Polygon([(16, 108), (34, 96), (58, 95), (78, 104), (86, 120), (80, 150), (70, 170), (34, 170), (22, 152), (15, 130)]).buffer(3),
-     chain((52, 166, 20), (52, 200, 18.5)),
-     chain((30, 148, 15), (4, 122, 11.4), (-14, 98, 9.8), (-25, 78, 8.2)), chain((26, 104, 11), (18, 58, 9.6), (15, 20, 8.2)),
-     chain((48, 100, 11), (50, 48, 9.8), (53, 8.4, 8.4)), chain((68, 106, 10.6), (80, 58, 9.4), (89, 22, 8)), chain((80, 122, 10), (101, 82, 8.4), (114, 56, 7))]
-g = unary_union(H).buffer(3.2, 24).buffer(-3.2, 24).buffer(-2.5, 24).buffer(2.5, 24).intersection(box(-60, -10, 150, 189)).simplify(.08)
-hp = max(polys(g), key=lambda p: p.area)
-# tahy jehly: náhodné rovné škrábance oříznuté obrysem
-hr = random.Random(11); inner = hp.buffer(.6); scr = {.45: [], .8: [], 1.3: []}
-for i in range(330):
-    x, y, a = hr.uniform(-30, 118), hr.uniform(0, 189), hr.choice([hr.gauss(0, .22), hr.gauss(1.57, .2), hr.uniform(0, 3.14)])
-    L = hr.uniform(18, 95); w = .45 if i < 210 else .8 if i < 295 else 1.3
-    scr[w] += lines(LineString([(x - math.cos(a) * L, y - math.sin(a) * L), (x + math.cos(a) * L, y + math.sin(a) * L)]).intersection(inner))
-hnd = f'<path class="hand-fill" d="{d(hp.exterior.coords, True)}"/>' + ''.join(f'<path class="hand-cut" stroke-width="{w}" d="{"".join(d(l) for l in ls)}"/>' for w, ls in scr.items())
+K = [(30, 122), (24, 104), (13, 81), (3, 61), (-2, 47), (4, 38), (12, 40), (20, 52), (30, 71), (39, 87), (42, 87),
+     (41, 66), (37, 44), (33, 23), (37, 12), (46, 9), (53, 17), (56, 38), (60, 61), (62.5, 74), (64.5, 74),
+     (67, 60), (67, 37), (68, 12), (73, 2), (81, 0), (87, 7), (88, 28), (86, 52), (85, 74), (87.5, 77),
+     (95, 62), (102, 42), (109, 24), (117, 16), (126, 20), (127, 31), (122, 49), (115, 68), (109, 87), (107, 104), (111, 116), (119, 121), (127, 117),
+     (138, 106), (149, 96), (157, 95), (160, 102), (155, 111), (144, 125), (131, 141), (119, 154),
+     (108, 166), (97, 175), (84, 179), (69, 178), (55, 178), (43, 174), (35, 163), (31, 144)]
+m = len(K); hd = f'M{f(K[0][0])} {f(K[0][1])}'
+for i in range(m):  # Catmull-Rom jako kubické Béziery
+    p0, p1, p2, p3 = (K[(i + j) % m] for j in (-1, 0, 1, 2))
+    hd += 'C' + ' '.join(f(v) for v in (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, *p2))
+hnd = f'<path class="hand-fill" d="{hd}Z"/>'
 print(json.dumps(dict(rose=rose, front=view(False), back=view(True), hand=hnd), ensure_ascii=True))
