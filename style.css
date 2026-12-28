@@ -413,3 +413,5 @@ footer{padding:32px 0;background:#100f0e;border-top:1px solid var(--rule)}.foote
  .scenes .work[data-scene=full]{width:100vw;margin-inline:calc(50% - 50vw)}
  .scenes [data-scene=full] .work-meta{inset-inline:calc(50vw - 860px + var(--gallery-gutter))}
 }
+/* Nápis sahá od kraje ke kraji, proto bez přiblížení a paralaxy */
+.scenes .work[data-index="7"] .work-photo img{scale:none!important;translate:none!important;transform:none}
